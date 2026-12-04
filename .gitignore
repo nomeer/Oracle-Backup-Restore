@@ -1,17 +1,22 @@
-# RMAN output and backup pieces - never commit
+# Local settings (copy of backup_config.example.cmd)
+backup_config.cmd
+
+# Runtime output
+logs/
+locks/
+status/
 *.log
+*.rman
+*.ok
+*.lock
+
+# Backups must never be committed
 *.bkp
 *.BKP
 *.dbf
 *.ctl
 *.arc
 
-# Comparison output
-rowcounts_*.txt
-segsizes_*.txt
-objcounts_*.txt
-
-# Editor / OS
 .vscode/
 Thumbs.db
 .DS_Store
