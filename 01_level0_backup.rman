@@ -1,0 +1,25 @@
+# ====================================================================
+# 01_level0_backup.rman - Full (level 0) RMAN backup of the source database
+#
+# Run on the SOURCE server:
+#   rman target / cmdfile=D:\rman_backup\01_level0_backup.rman log=D:\rman_backup\level0_run.log
+#
+# Contents: level 0 database, control file, SPFILE, archived logs.
+# Edit the paths (D:\rman_backup) and tags to suit your environment.
+# Note: two channels only run in parallel on Enterprise Edition; on Standard Edition
+# RMAN prints RMAN-06908/06909 and runs them serially (harmless).
+# ====================================================================
+CONFIGURE CONTROLFILE AUTOBACKUP ON;
+CONFIGURE CONTROLFILE AUTOBACKUP FORMAT FOR DEVICE TYPE DISK TO 'D:\rman_backup\ctl_%F';
+
+RUN {
+  ALLOCATE CHANNEL c1 DEVICE TYPE DISK FORMAT 'D:\rman_backup\L0_%d_%T_%U.bkp';
+  ALLOCATE CHANNEL c2 DEVICE TYPE DISK FORMAT 'D:\rman_backup\L0_%d_%T_%U.bkp';
+  BACKUP INCREMENTAL LEVEL 0 DATABASE TAG 'L0_MIG';
+  BACKUP CURRENT CONTROLFILE TAG 'CTL_L0' FORMAT 'D:\rman_backup\ctl_%U.bkp';
+  BACKUP SPFILE TAG 'SPFILE_L0' FORMAT 'D:\rman_backup\spfile_%U.bkp';
+  SQL 'ALTER SYSTEM ARCHIVE LOG CURRENT';
+  BACKUP ARCHIVELOG ALL NOT BACKED UP 1 TIMES TAG 'ARCH_L0' FORMAT 'D:\rman_backup\arch_%U.bkp';
+  RELEASE CHANNEL c1;
+  RELEASE CHANNEL c2;
+}

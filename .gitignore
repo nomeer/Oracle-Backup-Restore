@@ -1,0 +1,17 @@
+# RMAN output and backup pieces - never commit
+*.log
+*.bkp
+*.BKP
+*.dbf
+*.ctl
+*.arc
+
+# Comparison output
+rowcounts_*.txt
+segsizes_*.txt
+objcounts_*.txt
+
+# Editor / OS
+.vscode/
+Thumbs.db
+.DS_Store

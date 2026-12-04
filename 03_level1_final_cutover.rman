@@ -1,0 +1,16 @@
+# ====================================================================
+# 03_level1_final_cutover.rman - Final cumulative level 1 backup for cutover
+#
+# Run on the SOURCE server AFTER application activity has stopped, so the last
+# changes are included. Single channel keeps the run short and simple.
+#
+#   rman target / cmdfile=D:\rman_backup\03_level1_final_cutover.rman log=D:\rman_backup\level1_final_run.log
+# ====================================================================
+RUN {
+  ALLOCATE CHANNEL c1 DEVICE TYPE DISK FORMAT 'D:\rman_backup\L1F_%d_%T_%U.bkp';
+  BACKUP INCREMENTAL LEVEL 1 CUMULATIVE DATABASE TAG 'L1C_FINAL';
+  SQL 'ALTER SYSTEM ARCHIVE LOG CURRENT';
+  BACKUP ARCHIVELOG ALL NOT BACKED UP 1 TIMES TAG 'ARCH_FINAL' FORMAT 'D:\rman_backup\arch_%U.bkp';
+  BACKUP CURRENT CONTROLFILE TAG 'CTL_FINAL' FORMAT 'D:\rman_backup\ctl_%U.bkp';
+  RELEASE CHANNEL c1;
+}

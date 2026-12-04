@@ -1,0 +1,22 @@
+# ====================================================================
+# 04_restore_recover.rman - Restore and recover on the TARGET server
+#
+# Prerequisites (not done by this script):
+#   - same ORACLE_SID / compatible Oracle home, instance started and database MOUNTED
+#     (SPFILE and control file restored from the autobackup or backup pieces first)
+#   - backup pieces copied to the target and catalogued if the path differs:
+#       CATALOG START WITH 'D:\rman_backup\';
+#
+#   rman target / cmdfile=D:\rman_backup\04_restore_recover.rman log=D:\rman_backup\restore_run.log
+#
+# After it finishes, open the database (see README):
+#   ALTER DATABASE OPEN RESETLOGS;
+# ====================================================================
+RESTORE DATABASE;
+RECOVER DATABASE;
+
+# Expected ending: once every archived log in the backup has been applied, RECOVER stops with
+#   RMAN-06054: media recovery requesting unknown archived log ... with sequence N
+# This is normal when restoring to another host - it only means "no more logs available".
+# To end cleanly instead, replace RECOVER DATABASE; with the line below, using N from that message:
+#   RECOVER DATABASE UNTIL SEQUENCE <N> THREAD 1;
